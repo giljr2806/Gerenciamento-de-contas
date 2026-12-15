@@ -25,7 +25,7 @@ export function exportFilteredEntriesToExcel(entries: Entry[], filename = 'lanca
     Departamento: e.departamento,
     Subárea: e.subarea || '',
     'Macro área': e.macroArea || '',
-    'Categoria Teto': e.categoriaTeto || '',
+    'Categoria Orçado': e.categoriaTeto || '',
     Recorrente: e.recorrente ? 'Sim' : 'Não',
     'Orçado (R$)': e.orcado,
     'Realizado (R$)': e.realizado,
@@ -59,7 +59,7 @@ export function exportReportWorkbook(params: {
       [params.groupLabel]: r.grupo,
     };
     if (params.showTeto) {
-      base['Teto Planejado (R$)'] = r.teto ?? 0;
+      base['Orçado Planejado (R$)'] = r.teto ?? 0;
     }
     base['Previsto / Orçado (R$)'] = r.orcado;
     base['Realizado (R$)'] = r.realizado;

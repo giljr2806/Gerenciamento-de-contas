@@ -1755,7 +1755,7 @@ export function createApp() {
 
     const tetos = sanitizeTetos((req.body as { tetos?: unknown })?.tetos);
     if (!tetos) {
-      res.status(400).json({ error: 'Estrutura de tetos mensais inválida.' });
+      res.status(400).json({ error: 'Estrutura de orçados mensais inválida.' });
       return;
     }
 

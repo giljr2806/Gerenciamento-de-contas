@@ -153,7 +153,7 @@ export function ReportsView({ state, activeYear, onChangeYear }: ReportsViewProp
   } · Depto: ${deptoFilter === 'all' ? 'Todos' : deptoFilter}`;
 
   const columns = showTeto
-    ? [GROUP_LABELS[groupBy], 'Teto Planejado', 'Previsto', 'Realizado', 'Saldo', '% Exec.']
+    ? [GROUP_LABELS[groupBy], 'Orçado Planejado', 'Previsto', 'Realizado', 'Saldo', '% Exec.']
     : [GROUP_LABELS[groupBy], 'Previsto', 'Realizado', 'Saldo', '% Exec.'];
 
   const handleExportExcel = () => {
@@ -388,12 +388,12 @@ export function ReportsView({ state, activeYear, onChangeYear }: ReportsViewProp
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                 <th className="py-2.5 px-4">{GROUP_LABELS[groupBy]}</th>
-                {showTeto && <th className="py-2.5 px-4 text-right">Teto Planejado</th>}
+                {showTeto && <th className="py-2.5 px-4 text-right">Orçado Planejado</th>}
                 <th className="py-2.5 px-4 text-right">Previsto</th>
                 <th className="py-2.5 px-4 text-right">Realizado</th>
                 <th className="py-2.5 px-4 text-right">Saldo (Previsto − Realizado)</th>
                 <th className="py-2.5 px-4 text-right">
-                  {showTeto ? '% do Teto' : '% Executado'}
+                  {showTeto ? '% do Orçado' : '% Executado'}
                 </th>
               </tr>
             </thead>

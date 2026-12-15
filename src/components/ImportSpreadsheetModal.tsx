@@ -117,8 +117,8 @@ function findColumnKey(headers: string[], aliases: string[], used: Set<string>):
 function buildAutoMapping(headers: string[]): ColumnMapping {
   const used = new Set<string>();
   // Campos mais específicos primeiro, para não "roubarem" colunas de nomes parecidos
-  // (ex.: "Categoria Teto" vs "Categoria", "Macro área" vs "área").
-  const categoriaTeto = findColumnKey(headers, ['categoriateto', 'categteto', 'tetocategoria'], used);
+  // (ex.: "Categoria Orçado" vs "Categoria", "Macro área" vs "área").
+  const categoriaTeto = findColumnKey(headers, ['categoriateto', 'categoriaorcado', 'categteto', 'tetocategoria'], used);
   const macroArea = findColumnKey(headers, ['macroarea', 'macro'], used);
   const linhaOpex = findColumnKey(headers, ['linhaopex', 'opex'], used);
   const dataPagamento = findColumnKey(
@@ -396,7 +396,7 @@ export function ImportSpreadsheetModal({
       Status: r.Realizado !== 0 ? 'Pago' : 'Previsto',
       'Subárea': extras[i].sub,
       'Macro área': extras[i].macro,
-      'Categoria Teto': extras[i].teto,
+      'Categoria Orçado': extras[i].teto,
     }));
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(extended);
@@ -919,7 +919,7 @@ export function ImportSpreadsheetModal({
                         { key: 'linhaOpex', label: 'Coluna Linha Opex' },
                         { key: 'subarea', label: 'Coluna Subárea (DHO, R&S…)' },
                         { key: 'macroArea', label: 'Coluna Macro área' },
-                        { key: 'categoriaTeto', label: 'Coluna Categoria Teto' },
+                        { key: 'categoriaTeto', label: 'Coluna Categoria Orçado' },
                       ] as Array<{ key: keyof ColumnMapping; label: string }>
                     ).map((col) => (
                       <div key={col.key}>

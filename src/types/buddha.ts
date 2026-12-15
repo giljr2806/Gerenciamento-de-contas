@@ -138,7 +138,7 @@ export interface Entry extends AuditMeta {
   linhaOpex?: string;
   subarea?: string; // ex.: DHO, R&S, DP, G&G Geral
   macroArea?: string; // ex.: DESPESAS ADMINISTRATIVAS, PESSOAL
-  categoriaTeto?: string; // categoria pela qual o teto é controlado
+  categoriaTeto?: string; // categoria pela qual o orçado é controlado
   obs: string;
 }
 
@@ -185,12 +185,12 @@ export function isProposal(c: { tipo?: ContractKind }): boolean {
   return c.tipo === 'proposta';
 }
 
-/** Categoria pela qual o teto é controlado: "Categoria Teto" quando existir, senão a Categoria. */
+/** Categoria pela qual o orçado é controlado: "Categoria Orçado" quando existir, senão a Categoria. */
 export function tetoCategoryOf(e: { categoria: string; categoriaTeto?: string }): string {
   return canonicalTetoCategory(e.categoriaTeto?.trim() || e.categoria);
 }
 
-/** Nomes antigos que devem contar como outra categoria de teto (evita duplicidade). */
+/** Nomes antigos que devem contar como outra categoria de orçado (evita duplicidade). */
 export const TETO_CATEGORY_ALIASES: Record<string, string> = {
   'Folha, Encargos & Obrigações': 'Folha de Pagamento (CLT/PJ)',
 };
@@ -203,7 +203,7 @@ export function canonicalTetoCategory(name: string): string {
 export interface AnnualPlan extends AuditMeta {
   year: number;
   tetos: Record<string, number[]>; // category name -> 12 monthly ceilings
-  /** Teto geral do ano (valor único, independente das categorias). Opcional. */
+  /** Orçado geral do ano (valor único, independente das categorias). Opcional. */
   tetoGeral?: number;
 }
 

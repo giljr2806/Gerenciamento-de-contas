@@ -47,8 +47,8 @@ interface UsersViewProps {
 
 const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   developer: 'Acesso completo a todos os módulos, configurações avançadas e criação/gestão de usuários.',
-  admin: 'Gerencia Planejamento (Tetos), Cadastros, Contratos, Lançamentos e Relatórios.',
-  editor: 'Cria e edita Lançamentos, Contratos e Fornecedores sem alterar tetos globais.',
+  admin: 'Gerencia Planejamento (Orçados), Cadastros, Contratos, Lançamentos e Relatórios.',
+  editor: 'Cria e edita Lançamentos, Contratos e Fornecedores sem alterar orçados globais.',
   viewer: 'Consulta Painel, Analytics, Lançamentos, Contratos e Relatórios em modo leitura.',
 };
 
@@ -60,7 +60,7 @@ const PERMISSION_ITEMS: Array<{
   { key: 'painelAnalytics', label: 'Painel & Analytics', desc: 'Visualizar KPIs, gráficos e tendências' },
   { key: 'lancamentos', label: 'Lançamentos', desc: 'Criar, editar e importar lançamentos' },
   { key: 'contratos', label: 'Contratos', desc: 'Gerenciar contratos, reajustes e vínculos' },
-  { key: 'planejamento', label: 'Planejamento (Tetos)', desc: 'Definir e salvar tetos mensais anuais' },
+  { key: 'planejamento', label: 'Planejamento (Orçados)', desc: 'Definir e salvar orçados mensais anuais' },
   { key: 'cadastros', label: 'Cadastros', desc: 'Gerenciar categorias, empresas, deptos e fornecedores' },
   { key: 'relatorios', label: 'Relatórios', desc: 'Visualizar e exportar relatórios gerenciais' },
   {
@@ -812,7 +812,7 @@ export function UsersView({
                       </span>{' '}
                       módulos ·{' '}
                       {PERMISSION_ITEMS.filter((p) => u.permissoes?.[p.key])
-                        .map((p) => p.label.replace(' (Dev)', '').replace(' (Tetos)', ''))
+                        .map((p) => p.label.replace(' (Dev)', '').replace(' (Orçados)', ''))
                         .slice(0, 3)
                         .join(', ')}
                       {enabledCount > 3 ? ` +${enabledCount - 3}` : ''}

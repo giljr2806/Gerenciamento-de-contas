@@ -90,7 +90,7 @@ export function DashboardView({
       realizadoAcumulado.push(accR);
     }
 
-    // Teto geral do ano (se informado) vale como total; sem tetos por categoria, vira 1/12 por mês.
+    // Orçado geral do ano (se informado) vale como total; sem orçados por categoria, vira 1/12 por mês.
     const somaCategorias = sumArray(tetoMensal);
     const tetoGeral = plan?.tetoGeral && plan.tetoGeral > 0 ? plan.tetoGeral : 0;
     if (tetoGeral > 0 && somaCategorias === 0) {
@@ -144,7 +144,7 @@ export function DashboardView({
         let statusLabel = 'OK';
         if (pct > 100) {
           status = 'critico';
-          statusLabel = teto === 0 && realizado > 0 ? 'Sem teto' : 'Estourado';
+          statusLabel = teto === 0 && realizado > 0 ? 'Sem orçado' : 'Estourado';
         } else if (pct >= 90) {
           status = 'atencao';
           statusLabel = 'Atenção';
@@ -212,7 +212,7 @@ export function DashboardView({
             Buddha Spa — Orçamentos & Contratos
           </h2>
           <p className="text-xs text-[#6D6150] leading-relaxed max-w-lg">
-            Acompanhamento executivo de tetos orçamentários, lançamentos mensais e vigências contratuais ({activeYear}).
+            Acompanhamento executivo de orçados orçamentários, lançamentos mensais e vigências contratuais ({activeYear}).
           </p>
         </div>
         <div className="relative w-full md:w-[360px] lg:w-[400px] aspect-video md:aspect-auto md:h-[216px] shrink-0 overflow-hidden bg-[#F7F3EC]">
@@ -234,7 +234,7 @@ export function DashboardView({
             Buddha Spa — Orçamentos & Contratos
           </h2>
           <p className="text-xs text-[#D1BAA9] leading-relaxed max-w-lg">
-            Acompanhamento executivo de tetos orçamentários, lançamentos mensais e vigências contratuais ({activeYear}).
+            Acompanhamento executivo de orçados orçamentários, lançamentos mensais e vigências contratuais ({activeYear}).
           </p>
         </div>
         <div className="relative w-full md:w-[360px] lg:w-[400px] aspect-video md:aspect-auto md:h-[216px] shrink-0 overflow-hidden bg-[#360608]">
@@ -337,16 +337,16 @@ export function DashboardView({
         <KpiCardWithTooltip
           align="left"
           tooltip={{
-            title: 'Teto Anual Planejado',
+            title: 'Orçado Anual Planejado',
             description:
-              'Teto geral do ano cadastrado no menu Planejamento; se não houver, soma dos tetos mensais por categoria (Janeiro a Dezembro).',
-            formula: 'Σ Tetos Mensais de todas as categorias no ano',
+              'Orçado geral do ano cadastrado no menu Planejamento; se não houver, soma dos orçados mensais por categoria (Janeiro a Dezembro).',
+            formula: 'Σ Orçados Mensais de todas as categorias no ano',
             liveBreakdown: `Planejamento ${activeYear}: ${formatBRL(metrics.totalTeto)}`,
           }}
         >
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2 h-full transition-colors group-hover:border-blue-300 dark:group-hover:border-blue-700">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400 pr-5">
-              Teto Anual Planejado
+              Orçado Anual Planejado
             </div>
             <div className="font-mono text-xl font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
               {formatBRL(metrics.totalTeto)}
@@ -362,15 +362,15 @@ export function DashboardView({
           tooltip={{
             title: 'Realizado no Ano',
             description:
-              'Soma da coluna Realizado de todos os lançamentos válidos do ano selecionado e proporção consumida frente ao Teto Planejado.',
-            formula: 'Total = Σ Realizado | Consumo = (Realizado ÷ Teto Anual) × 100',
+              'Soma da coluna Realizado de todos os lançamentos válidos do ano selecionado e proporção consumida frente ao Orçado Planejado.',
+            formula: 'Total = Σ Realizado | Consumo = (Realizado ÷ Orçado Anual) × 100',
             liveBreakdown:
               metrics.totalTeto > 0
                 ? `${formatBRL(metrics.totalRealizado, true)} ÷ ${formatBRL(
                     metrics.totalTeto,
                     true
                   )} = ${formatPercent(metrics.pctTeto)}`
-                : `Realizado: ${formatBRL(metrics.totalRealizado)} (sem teto definido)`,
+                : `Realizado: ${formatBRL(metrics.totalRealizado)} (sem orçado definido)`,
           }}
         >
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2 h-full transition-colors group-hover:border-blue-300 dark:group-hover:border-blue-700">
@@ -382,7 +382,7 @@ export function DashboardView({
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-500 dark:text-slate-400">Consumo do teto</span>
+                <span className="text-slate-500 dark:text-slate-400">Consumo do orçado</span>
                 <span className="font-mono font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                   {formatPercent(metrics.pctTeto)}
                 </span>
@@ -431,10 +431,10 @@ export function DashboardView({
         <KpiCardWithTooltip
           align="center"
           tooltip={{
-            title: 'Saldo Disponível no Teto',
+            title: 'Saldo Disponível no Orçado',
             description:
-              'Quanto ainda resta do Teto Anual Planejado após descontar tudo o que já foi realizado no ano. Valores negativos indicam estouro do teto.',
-            formula: 'Teto Anual Planejado − Realizado no Ano',
+              'Quanto ainda resta do Orçado Anual Planejado após descontar tudo o que já foi realizado no ano. Valores negativos indicam estouro do orçado.',
+            formula: 'Orçado Anual Planejado − Realizado no Ano',
             liveBreakdown: `${formatBRL(metrics.totalTeto, true)} − ${formatBRL(
               metrics.totalRealizado,
               true
@@ -443,7 +443,7 @@ export function DashboardView({
         >
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2 h-full transition-colors group-hover:border-blue-300 dark:group-hover:border-blue-700">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400 pr-5">
-              Saldo Disponível no Teto
+              Saldo Disponível no Orçado
             </div>
             <div
               className={`font-mono text-xl font-semibold tabular-nums ${
@@ -455,7 +455,7 @@ export function DashboardView({
               {formatBRL(metrics.saldoTeto)}
             </div>
             <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Teto planejado menos realizado
+              Orçado planejado menos realizado
             </div>
           </div>
         </KpiCardWithTooltip>
@@ -488,12 +488,12 @@ export function DashboardView({
 
       {/* Chart + Clickable Alert Center */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-stretch">
-        {/* Monthly Chart: Realizado Bars + Teto Line + Previsto Line + Acumulado toggle */}
+        {/* Monthly Chart: Realizado Bars + Orçado Line + Previsto Line + Acumulado toggle */}
         <section className="xl:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                Realizado × Previsto × Teto ({activeYear})
+                Realizado × Previsto × Orçado ({activeYear})
               </h2>
               <div className="flex flex-wrap items-center gap-4 mt-1 text-[11px] text-slate-600 dark:text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
@@ -506,7 +506,7 @@ export function DashboardView({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-3.5 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block" />
-                  <span>Teto Planejado</span>
+                  <span>Orçado Planejado</span>
                 </span>
               </div>
             </div>
@@ -545,7 +545,7 @@ export function DashboardView({
                 </span>
                 <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-[11px]">
                   <span className="text-emerald-700 dark:text-emerald-400">
-                    Teto: {formatBRL(activeTetoSeries[hoveredMonth])}
+                    Orçado: {formatBRL(activeTetoSeries[hoveredMonth])}
                   </span>
                   <span className="text-amber-700 dark:text-amber-400">
                     Previsto: {formatBRL(activePrevistoSeries[hoveredMonth])}
@@ -560,7 +560,7 @@ export function DashboardView({
               </>
             ) : (
               <span className="text-slate-500 dark:text-slate-400">
-                Passe o cursor sobre qualquer mês para comparar Realizado, Previsto, Teto e Acumulado.
+                Passe o cursor sobre qualquer mês para comparar Realizado, Previsto, Orçado e Acumulado.
               </span>
             )}
           </div>
@@ -655,7 +655,7 @@ export function DashboardView({
                   className="pointer-events-none"
                 />
 
-                {/* Dashed Line for Teto */}
+                {/* Dashed Line for Orçado */}
                 <polyline
                   fill="none"
                   stroke="#16A34A"
@@ -723,7 +723,7 @@ export function DashboardView({
               Execução por Categoria ({activeYear})
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Status por consumo do teto: até 90% OK · 90% a 100% Atenção · acima de 100% Estourado
+              Status por consumo do orçado: até 90% OK · 90% a 100% Atenção · acima de 100% Estourado
             </p>
           </div>
 
@@ -732,11 +732,11 @@ export function DashboardView({
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                   <th className="py-2.5 px-4">Categoria</th>
-                  <th className="py-2.5 px-4 text-right">Teto</th>
+                  <th className="py-2.5 px-4 text-right">Orçado</th>
                   <th className="py-2.5 px-4 text-right">Previsto</th>
                   <th className="py-2.5 px-4 text-right">Realizado</th>
                   <th className="py-2.5 px-4 text-right">Saldo</th>
-                  <th className="py-2.5 px-4 text-right">% Teto</th>
+                  <th className="py-2.5 px-4 text-right">% Orçado</th>
                   <th className="py-2.5 px-4">Situação</th>
                 </tr>
               </thead>

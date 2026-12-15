@@ -1155,7 +1155,7 @@ export function RegistriesView({
       <ConfirmDialog
         open={confirmClearAllOpen}
         title="Apagar Todos os Dados Fictícios"
-        description="Confirma a exclusão de todos os lançamentos, contratos e tetos orçamentários fictícios da plataforma? Esta ação deixará a plataforma 100% limpa para receber os seus dados reais."
+        description="Confirma a exclusão de todos os lançamentos, contratos e orçados fictícios da plataforma? Esta ação deixará a plataforma 100% limpa para receber os seus dados reais."
         confirmLabel="Zerar e Limpar Tudo"
         loading={clearing}
         onConfirm={handleConfirmClearAll}

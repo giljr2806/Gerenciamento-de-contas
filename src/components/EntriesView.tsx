@@ -900,7 +900,7 @@ export function EntriesView({
                       <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
                         {entry.categoria}
                         {entry.categoriaTeto && entry.categoriaTeto !== entry.categoria
-                          ? ` → Teto: ${entry.categoriaTeto}`
+                          ? ` → Orçado: ${entry.categoriaTeto}`
                           : ''}
                         {entry.macroArea ? ` · ${entry.macroArea}` : ''}
                         {entry.recorrente ? ' · Recorrente' : ''}
@@ -1182,7 +1182,7 @@ export function EntriesView({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Categoria Teto (controle do teto)
+                    Categoria Orçado (controle do orçado)
                   </label>
                   <input
                     type="text"
