@@ -36,6 +36,7 @@ interface UsersViewProps {
   onSetupDeveloperKey: (passcode: string) => Promise<unknown>;
   onUnlockDeveloperAccess: (passcode: string) => Promise<unknown>;
   onLockDeveloperAccess: () => Promise<void>;
+  onSendTestAlertEmail: () => Promise<{ to: string; usedSample: boolean }>;
   onChangeDeveloperKey: (currentPasscode: string, newPasscode: string) => Promise<unknown>;
   onCreateUser: (
     payload: Omit<UserProfile, 'id' | 'criadoPor' | 'criadoEm' | 'atualizadoPor' | 'atualizadoEm'>
@@ -79,12 +80,14 @@ export function UsersView({
   onSetupDeveloperKey,
   onUnlockDeveloperAccess,
   onLockDeveloperAccess,
+  onSendTestAlertEmail,
   onChangeDeveloperKey,
   onCreateUser,
   onUpdateUser,
   onDeleteUser,
 }: UsersViewProps) {
   const isUnlocked = isDeveloper && devAuthStatus.unlocked;
+  const [sendingTest, setSendingTest] = useState(false);
 
   // Developer auth gate inputs
   const [setupPass, setSetupPass] = useState('');
@@ -390,6 +393,30 @@ export function UsersView({
                   <span>Alterar Chave Dev</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                disabled={sendingTest}
+                onClick={async () => {
+                  setSendingTest(true);
+                  setAuthError(null);
+                  try {
+                    const r = await onSendTestAlertEmail();
+                    setAuthFeedback(
+                      `E-mail de teste enviado para ${r.to}${
+                        r.usedSample ? ' (com contrato de exemplo, pois não há contratos na janela de 60 dias)' : ''
+                      }.`
+                    );
+                  } catch (err) {
+                    setAuthError(err instanceof Error ? err.message : 'Falha ao enviar o e-mail de teste.');
+                  } finally {
+                    setSendingTest(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-60"
+              >
+                <span>{sendingTest ? 'Enviando...' : 'Testar e-mail de alerta'}</span>
+              </button>
 
               <button
                 type="button"

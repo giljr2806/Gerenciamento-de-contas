@@ -175,6 +175,8 @@ export interface Contract extends AuditMeta {
   status: ContractStatus | ProposalStatus;
   /** Ausente em registros antigos = 'contrato'. */
   tipo?: ContractKind;
+  /** Data de fim para a qual o e-mail de "faltam 60 dias" já foi enviado (controle interno). */
+  alerta60Fim?: string;
   obs: string;
   reajustes: ContractAdjustment[];
 }

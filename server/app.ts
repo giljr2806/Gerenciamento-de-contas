@@ -3,6 +3,14 @@ import express, { NextFunction, Request, Response } from 'express';
 import { DEFAULT_USERS } from '../src/shared/seedBuddha.js';
 import { adminAuth } from './firebaseAdmin.js';
 import {
+  ALERT_WINDOW_DAYS,
+  buildAlertEmail,
+  DueContract,
+  findDueContracts,
+  sendEmails,
+  todayInSaoPaulo,
+} from './contractAlerts.js';
+import {
   buildFirstRunDatabase,
   loadAuthStore,
   readDatabase,
@@ -606,6 +614,77 @@ export function createApp() {
     next();
   });
 
+  // Alerta diário por e-mail: contratos que terminam em até 60 dias.
+  // Chamado pelo Vercel Cron (GET + "Authorization: Bearer <CRON_SECRET>"), por isso fica ANTES
+  // da autenticação Firebase e tem a sua própria checagem de segredo.
+  app.get('/api/cron/contract-alerts', (req: Request, res: Response) => {
+    const secret = process.env.CRON_SECRET?.trim();
+    const given = String(req.header('authorization') || '').replace(/^Bearer\s+/i, '').trim();
+    if (!secret || secret.length < 16 || !given || !verifyEnvPasscode(given, secret)) {
+      res.status(401).json({ error: 'Não autorizado.' });
+      return;
+    }
+    const dryRun = req.query.dry === '1';
+
+    const prev = lockChain;
+    let release!: () => void;
+    lockChain = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    res.on('close', release);
+
+    prev
+      .then(async () => {
+        await ensureLoaded();
+        const today = todayInSaoPaulo();
+        const due = findDueContracts(db.contracts, today);
+        const recipients = Array.from(
+          new Set(
+            db.users
+              .filter((u) => u.ativo !== false && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u.email || ''))
+              .map((u) => u.email.trim().toLowerCase())
+          )
+        );
+
+        if (due.length === 0) {
+          res.json({ ok: true, enviados: 0, contratos: 0, mensagem: 'Nenhum contrato novo na janela de 60 dias.' });
+          return;
+        }
+        if (dryRun) {
+          res.json({
+            ok: true,
+            dryRun: true,
+            contratos: due.map((d) => ({ fornecedor: d.contract.fornecedor, fim: d.contract.fim, dias: d.daysLeft })),
+            destinatarios: recipients.length,
+          });
+          return;
+        }
+        if (recipients.length === 0) {
+          res.status(200).json({ ok: false, mensagem: 'Nenhum usuário ativo com e-mail válido.' });
+          return;
+        }
+
+        const appUrl = process.env.APP_URL?.trim() || 'https://gerenciamento-contas-mu.vercel.app';
+        const message = buildAlertEmail(due, appUrl);
+        const results = await sendEmails(recipients, message);
+        const okCount = results.filter((r) => r.ok).length;
+        results.filter((r) => !r.ok).forEach((r) => console.error('[alerta-contratos] falha ao enviar:', r.error));
+
+        // Só marca como avisado se pelo menos um e-mail saiu (senão tenta de novo amanhã).
+        if (okCount > 0) {
+          for (const d of due) d.contract.alerta60Fim = d.contract.fim;
+          saveDatabase();
+          await persistIfDirty(); // este handler responde sem o wrapper de gravação do /api
+        }
+        console.warn(`[audit] alerta de vigência: ${due.length} contrato(s), ${okCount}/${recipients.length} e-mail(s) enviados.`);
+        res.json({ ok: okCount > 0, contratos: due.length, enviados: okCount, falhas: results.length - okCount });
+      })
+      .catch((err) => {
+        console.error('Erro no alerta de contratos:', err);
+        if (!res.headersSent) res.status(500).json({ error: (err as Error).message || 'Erro interno.' });
+      });
+  });
+
   // Tudo em /api exige login Firebase válido + usuário ativo cadastrado.
   // Também serializa as requisições, carrega o estado e grava (antes de responder) se houve mudança.
   app.use('/api', (req: Request, res: Response, next: NextFunction) => {
@@ -1156,6 +1235,48 @@ export function createApp() {
     saveDatabase();
     broadcastSync('entry:updated');
     res.json({ entry: updated, state: db });
+  });
+
+  // E-mail de TESTE do alerta de vigência: vai só para quem clicou (Desenvolvedor desbloqueado).
+  app.post('/api/admin/test-contract-alert-email', requireDeveloperPermission, async (req: Request, res: Response) => {
+    const ctx = getAuthContext(req);
+    if (!ctx.email) {
+      res.status(400).json({ error: 'Seu usuário não tem e-mail cadastrado.' });
+      return;
+    }
+    try {
+      const today = todayInSaoPaulo();
+      let items: DueContract[] = db.contracts
+        .filter((c) => c.tipo !== 'proposta' && /^\d{4}-\d{2}-\d{2}$/.test(c.fim || ''))
+        .map((c) => ({ contract: c, daysLeft: Math.round((Date.parse(`${c.fim}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000) }))
+        .filter((d) => d.daysLeft >= 0 && d.daysLeft <= ALERT_WINDOW_DAYS)
+        .sort((a, b) => a.daysLeft - b.daysLeft)
+        .slice(0, 10);
+      const usedSample = items.length === 0;
+      if (usedSample) {
+        items = [
+          {
+            daysLeft: 45,
+            contract: {
+              fornecedor: 'FORNECEDOR EXEMPLO',
+              objeto: 'Contrato de exemplo (apenas teste)',
+              empresa: 'EMPRESA EXEMPLO',
+              departamento: 'Gente & Gestão',
+              fim: today,
+            } as unknown as DueContract['contract'],
+          },
+        ];
+      }
+      const appUrl = process.env.APP_URL?.trim() || 'https://gerenciamento-contas-mu.vercel.app';
+      const [r] = await sendEmails([ctx.email], buildAlertEmail(items, appUrl, true));
+      if (!r.ok) {
+        res.status(502).json({ error: `Falha ao enviar o e-mail de teste: ${r.error}` });
+        return;
+      }
+      res.json({ ok: true, to: ctx.email, usedSample });
+    } catch (err) {
+      res.status(500).json({ error: (err as Error).message });
+    }
   });
 
   // Delete ALL entries (admin/developer + chave do desenvolvedor conferida a cada chamada)

@@ -414,6 +414,12 @@ export function useBuddhaStore() {
     [apiRequest]
   );
 
+  const sendTestAlertEmail = useCallback(
+    () =>
+      apiRequest<{ to: string; usedSample: boolean }>('/api/admin/test-contract-alert-email', 'POST', {}),
+    [apiRequest]
+  );
+
   const deleteAllEntries = useCallback(
     (passcode: string) =>
       apiRequest<{ deletedCount: number }>('/api/entries/delete-all', 'POST', { passcode }),
@@ -560,6 +566,7 @@ export function useBuddhaStore() {
     updateEntry,
     deleteEntry,
     deleteAllEntries,
+    sendTestAlertEmail,
     generateRecurringEntries,
     importEntriesBatch,
     createContract,
