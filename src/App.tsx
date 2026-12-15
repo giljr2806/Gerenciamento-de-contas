@@ -338,6 +338,7 @@ export default function App() {
                 onSelectUser={store.selectUser}
                 onSetupDeveloperKey={store.setupDeveloperKey}
                 onUnlockDeveloperAccess={store.unlockDeveloperAccess}
+                onSendTestAlertEmail={store.sendTestAlertEmail}
                 onLockDeveloperAccess={store.lockDeveloperAccess}
                 onChangeDeveloperKey={store.changeDeveloperKey}
                 onCreateUser={store.createUser}

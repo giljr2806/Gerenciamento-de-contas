@@ -94,7 +94,7 @@ function CumulativeTooltip({
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <span className="w-3 h-0.5 border-t-2 border-dotted border-emerald-600 inline-block" />
-              <span>Teto Acumulado</span>
+              <span>Orçado Acumulado</span>
             </div>
             <span className="font-mono font-medium text-emerald-700 dark:text-emerald-400 tabular-nums">
               {formatBRL(row.tetoAcumulado)}
@@ -273,7 +273,7 @@ export function CumulativeTrendChart({ data, year }: CumulativeTrendChartProps) 
                 <Line
                   type="monotone"
                   dataKey="tetoAcumulado"
-                  name="Teto Planejado Acumulado"
+                  name="Orçado Planejado Acumulado"
                   stroke="#059669"
                   strokeWidth={2}
                   strokeDasharray="2 3"

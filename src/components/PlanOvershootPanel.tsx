@@ -6,7 +6,7 @@ import { formatBRL, formatPercent, MONTH_FULL_LABELS, MONTH_LABELS } from '../ut
 interface PlanOvershootPanelProps {
   state: DatabaseState;
   year: number;
-  /** Tetos mensais por categoria (rascunho atual da grade). */
+  /** Orçados mensais por categoria (rascunho atual da grade). */
   tetos: Record<string, number[]>;
 }
 
@@ -77,7 +77,7 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
         const diff = teto - real;
         const pct = teto > 0 ? (real / teto) * 100 : real > 0 ? 999 : 0;
         const over = real > 0 && real > teto;
-        // Saldo em %: (Teto − Realizado) ÷ Teto. Negativo = estouro. Sem teto não há base.
+        // Saldo em %: (Orçado − Realizado) ÷ Orçado. Negativo = estouro. Sem teto não há base.
         const saldoPct = teto > 0 ? (diff / teto) * 100 : null;
         return { cat, teto, real, diff, pct, saldoPct, over, semTeto: teto === 0 && real > 0 };
       })
@@ -142,10 +142,10 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
       <div className={`${card} p-4 flex flex-wrap items-end gap-4`}>
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-            Estouro de Teto · {year}
+            Estouro do Orçado · {year}
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Rankings e gráficos usam o teto da grade acima (inclusive alterações ainda não salvas).
+            Rankings e gráficos usam o orçado da grade acima (inclusive alterações ainda não salvas).
           </p>
         </div>
         <div className="ml-auto flex flex-wrap items-end gap-3 text-xs">
@@ -194,7 +194,7 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
       {/* Resumo do mês */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: `Teto de ${MONTH_LABELS[month]}`, value: formatBRL(monthTeto), tone: '' },
+          { label: `Orçado de ${MONTH_LABELS[month]}`, value: formatBRL(monthTeto), tone: '' },
           {
             label: `Realizado em ${MONTH_LABELS[month]}`,
             value: formatBRL(monthReal),
@@ -231,8 +231,8 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
             Top 10 categorias · {periodLabel}
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
-            <strong>% consumido</strong> = Realizado ÷ Teto (100% é o limite). <strong>Dif.</strong> = Teto − Realizado,
-            com o saldo em % = Dif ÷ Teto (negativo = estouro).
+            <strong>% consumido</strong> = Realizado ÷ Orçado (100% é o limite). <strong>Dif.</strong> = Orçado − Realizado,
+            com o saldo em % = Dif ÷ Orçado (negativo = estouro).
           </p>
           <div className="overflow-x-auto mt-3">
             <table className="w-full text-xs text-left">
@@ -240,9 +240,9 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
                 <tr className="text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <th className="py-1.5 pr-2 w-6">#</th>
                   <th className="py-1.5 pr-2">Categoria</th>
-                  <th className="py-1.5 px-2 text-right">Teto</th>
+                  <th className="py-1.5 px-2 text-right">Orçado</th>
                   <th className="py-1.5 px-2 text-right">Realizado</th>
-                  <th className="py-1.5 px-2 text-right">Dif. (Teto − Real.)</th>
+                  <th className="py-1.5 px-2 text-right">Dif. (Orçado − Real.)</th>
                   <th className="py-1.5 pl-2 text-right min-w-[110px]">% consumido</th>
                 </tr>
               </thead>
@@ -265,12 +265,12 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
                     >
                       <div>{`${r.diff < 0 ? '-' : ''}${formatBRL(Math.abs(r.diff))}`}</div>
                       <div className="text-[10px] font-normal">
-                        {r.saldoPct === null ? 'Sem teto' : `${formatPercent(r.saldoPct, 1, true)} do teto`}
+                        {r.saldoPct === null ? 'Sem orçado' : `${formatPercent(r.saldoPct, 1, true)} do orçado`}
                       </div>
                     </td>
                     <td className="py-1.5 pl-2 text-right font-mono tabular-nums whitespace-nowrap">
                       {r.semTeto ? (
-                        <span className="text-red-600 dark:text-red-400">Sem teto</span>
+                        <span className="text-red-600 dark:text-red-400">Sem orçado</span>
                       ) : (
                         <>
                           <div className={r.over ? 'text-red-600 dark:text-red-400 font-semibold' : ''}>
@@ -279,7 +279,7 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
                           <div
                             className="mt-1 h-1.5 w-full rounded bg-slate-100 dark:bg-slate-800 overflow-hidden"
                             role="img"
-                            aria-label={`${formatPercent(r.pct)} do teto consumido`}
+                            aria-label={`${formatPercent(r.pct)} do orçado consumido`}
                           >
                             <div
                               className={`h-full ${r.over ? 'bg-red-600 dark:bg-red-500' : 'bg-blue-600 dark:bg-blue-500'}`}
@@ -353,16 +353,16 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         <section className={`${card} p-4`}>
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Evolução acumulada: Teto × Realizado
+            Evolução acumulada: Orçado × Realizado
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
             {series.firstOver >= 0
-              ? `O realizado acumulado passou do teto acumulado em ${MONTH_FULL_LABELS[series.firstOver]}.`
-              : 'O realizado acumulado não passou do teto acumulado.'}
+              ? `O realizado acumulado passou do orçado acumulado em ${MONTH_FULL_LABELS[series.firstOver]}.`
+              : 'O realizado acumulado não passou do orçado acumulado.'}
           </p>
           <div className="w-full overflow-x-auto">
             <div className="min-w-[540px]">
-              <svg viewBox="0 0 660 235" className="w-full h-60 overflow-visible" role="img" aria-label="Evolução acumulada de teto e realizado">
+              <svg viewBox="0 0 660 235" className="w-full h-60 overflow-visible" role="img" aria-label="Evolução acumulada de orçado e realizado">
                 {[0, 0.25, 0.5, 0.75, 1].map((step) => (
                   <g key={step}>
                     <line
@@ -406,7 +406,7 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
                     r={series.firstOver >= 0 && i >= series.firstOver ? 4 : 3}
                     fill={series.firstOver >= 0 && i >= series.firstOver ? '#DC2626' : '#1D4ED8'}
                   >
-                    <title>{`${MONTH_FULL_LABELS[i]}: realizado acumulado ${formatBRL(v)} · teto acumulado ${formatBRL(series.cumTeto[i])}`}</title>
+                    <title>{`${MONTH_FULL_LABELS[i]}: realizado acumulado ${formatBRL(v)} · orçado acumulado ${formatBRL(series.cumTeto[i])}`}</title>
                   </circle>
                 ))}
               </svg>
@@ -414,14 +414,14 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
           </div>
           <div className="flex flex-wrap gap-4 text-[11px] text-slate-600 dark:text-slate-400 mt-1">
             <span className="inline-flex items-center gap-1.5"><span className="w-3 h-0.5 bg-blue-700 inline-block" /> Realizado acumulado</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-3 border-t-2 border-dashed border-green-600 inline-block" /> Teto acumulado</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" /> Acima do teto</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-3 border-t-2 border-dashed border-green-600 inline-block" /> Orçado acumulado</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-red-600 inline-block" /> Acima do orçado</span>
           </div>
         </section>
 
         <section className={`${card} p-4`}>
           <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-            Comparação mês a mês: Teto × Realizado
+            Comparação mês a mês: Orçado × Realizado
           </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
             {momDiff !== null
@@ -432,7 +432,7 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
           </p>
           <div className="w-full overflow-x-auto">
             <div className="min-w-[540px]">
-              <svg viewBox="0 0 660 235" className="w-full h-60 overflow-visible" role="img" aria-label="Comparação mensal de teto e realizado">
+              <svg viewBox="0 0 660 235" className="w-full h-60 overflow-visible" role="img" aria-label="Comparação mensal de orçado e realizado">
                 {[0, 0.25, 0.5, 0.75, 1].map((step) => (
                   <g key={step}>
                     <line
@@ -462,7 +462,7 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
                   const sel = i === month;
                   return (
                     <g key={label} className="cursor-pointer" onClick={() => setMonthSel(i)}>
-                      <title>{`${MONTH_FULL_LABELS[i]}: teto ${formatBRL(t)} · realizado ${formatBRL(r)}`}</title>
+                      <title>{`${MONTH_FULL_LABELS[i]}: orçado ${formatBRL(t)} · realizado ${formatBRL(r)}`}</title>
                       <rect
                         x={CHART_X(i) - 24}
                         y={20}
@@ -498,9 +498,9 @@ export function PlanOvershootPanel({ state, year, tetos }: PlanOvershootPanelPro
             </div>
           </div>
           <div className="flex flex-wrap gap-4 text-[11px] text-slate-600 dark:text-slate-400 mt-1">
-            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-green-600/60 inline-block" /> Teto do mês</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-green-600/60 inline-block" /> Orçado do mês</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-blue-700 inline-block" /> Realizado</span>
-            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-red-600 inline-block" /> Realizado acima do teto</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 bg-red-600 inline-block" /> Realizado acima do orçado</span>
             <span>Clique em um mês para selecioná-lo.</span>
           </div>
         </section>

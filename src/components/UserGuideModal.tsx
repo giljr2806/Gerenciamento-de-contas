@@ -72,7 +72,7 @@ const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: 'planejamento',
-    title: 'Planejamento Anual (Tetos por Categoria)',
+    title: 'Planejamento Anual (Orçados por Categoria)',
     shortTitle: '5. Planejamento',
     icon: CalendarRange,
     targetTab: 'planning',
@@ -229,10 +229,10 @@ export function UserGuideModal({
 
                   <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 space-y-1">
                     <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      Passo 2 · Planejamento (Tetos)
+                      Passo 2 · Planejamento (Orçados)
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
-                      Defina os tetos mensais por categoria para o ano selecionado no menu{' '}
+                      Defina os orçados mensais por categoria para o ano selecionado no menu{' '}
                       <strong>Planejamento</strong> (perfil Admin).
                     </p>
                   </div>
@@ -291,9 +291,9 @@ export function UserGuideModal({
                     a explicação completa e a fórmula com os números do filtro atual.
                   </li>
                   <li>
-                    <strong>Gráfico Realizado × Previsto × Teto:</strong> alterne entre a visão{' '}
+                    <strong>Gráfico Realizado × Previsto × Orçado:</strong> alterne entre a visão{' '}
                     <em>Mensal</em> e <em>Acumulado</em>. Barras em vermelho indicam meses que
-                    ultrapassaram o Teto Planejado.
+                    ultrapassaram o Orçado Planejado.
                   </li>
                   <li>
                     <strong>Central de Alertas Clicável:</strong> lista automaticamente contratos
@@ -302,7 +302,7 @@ export function UserGuideModal({
                   </li>
                   <li>
                     <strong>Execução por Categoria & Top 8 Fornecedores:</strong> mostra o semáforo de
-                    consumo do teto (<em>OK</em> até 90%, <em>Atenção</em> 90%–100%, <em>Estourado</em>{' '}
+                    consumo do orçado (<em>OK</em> até 90%, <em>Atenção</em> 90%–100%, <em>Estourado</em>{' '}
                     acima de 100%) e os maiores fornecedores.
                   </li>
                 </ul>
@@ -366,22 +366,22 @@ export function UserGuideModal({
             {activeSection === 'planejamento' && (
               <div className="space-y-4 text-xs sm:text-sm leading-relaxed">
                 <p>
-                  O menu <strong>Planejamento</strong> define o limite máximo mensal (<strong>Teto</strong>)
+                  O menu <strong>Planejamento</strong> define o limite máximo mensal (<strong>Orçado</strong>)
                   aprovado para cada categoria de despesa no ano.
                 </p>
                 <ul className="space-y-2.5 list-disc pl-5">
                   <li>
-                    <strong>Edição de Tetos (Admin):</strong> preencha os valores mês a mês (Jan a Dez)
+                    <strong>Edição de Orçados (Admin):</strong> preencha os valores mês a mês (Jan a Dez)
                     por categoria e salve o plano do ano.
                   </li>
                   <li>
-                    <strong>Impacto nos Cálculos:</strong> se o teto estiver zerado (`R$ 0,00`), o
-                    indicador <em>Consumo do Teto</em> ficará em `0,0%` e o <em>Saldo Disponível</em>{' '}
+                    <strong>Impacto nos Cálculos:</strong> se o orçado estiver zerado (`R$ 0,00`), o
+                    indicador <em>Consumo do Orçado</em> ficará em `0,0%` e o <em>Saldo Disponível</em>{' '}
                     aparecerá negativo conforme os gastos realizados entrarem.
                   </li>
                   <li>
                     <strong>Fallback em % de Execução:</strong> caso um lançamento não tenha{' '}
-                    <em>Orçado</em> preenchido, o Analytics utiliza o Teto Planejado como referência
+                    <em>Orçado</em> preenchido, o Analytics utiliza o Orçado Planejado como referência
                     quando disponível.
                   </li>
                 </ul>
@@ -452,7 +452,7 @@ export function UserGuideModal({
                   <div className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
                     <FolderCog className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5" />
                     <div className="text-xs">
-                      <strong>Administrador:</strong> acesso operacional completo — edita Planejamento Anual (Tetos),
+                      <strong>Administrador:</strong> acesso operacional completo — edita Planejamento Anual (Orçados),
                       Cadastros, Lançamentos, Contratos e exportações.
                     </div>
                   </div>
@@ -460,7 +460,7 @@ export function UserGuideModal({
                     <FileSpreadsheet className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                     <div className="text-xs">
                       <strong>Editor (Analista):</strong> cria e edita Lançamentos, Contratos e
-                      Fornecedores, sem alterar os tetos globais de Planejamento.
+                      Fornecedores, sem alterar os orçados globais de Planejamento.
                     </div>
                   </div>
                   <div className="flex items-start gap-2.5 p-3 rounded-lg border border-slate-200 dark:border-slate-800">

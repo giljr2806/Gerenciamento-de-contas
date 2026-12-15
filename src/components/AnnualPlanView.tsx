@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { parseBRNumber } from '../shared/normalization';
 import { canonicalTetoCategory, DatabaseState, tetoCategoryOf } from '../types/buddha';
 import { PlanOvershootPanel } from './PlanOvershootPanel';
-import { formatBRL, formatDateTimeBR, MONTH_LABELS, sumArray } from '../utils/format';
+import { formatBRL, formatDateTimeBR, formatNumberBR, MONTH_LABELS, sumArray } from '../utils/format';
 
 interface AnnualPlanViewProps {
   state: DatabaseState;
@@ -27,7 +27,7 @@ function buildInitialTetos(state: DatabaseState, year: number): Record<string, n
   const usesCategoriaTeto = yearEntries.some((e) => e.categoriaTeto?.trim());
 
   if (usesCategoriaTeto) {
-    // Grade só com categorias de teto: as dos lançamentos + as que já têm valor no plano salvo.
+    // Grade só com categorias de orçado: as dos lançamentos + as que já têm valor no plano salvo.
     for (const e of yearEntries) put(tetoCategoryOf(e), Array(12).fill(0));
     for (const [key, arr] of Object.entries(existing)) {
       if (arr.some((v) => v > 0) || result[canonicalTetoCategory(key)]) put(key, arr);
@@ -39,6 +39,55 @@ function buildInitialTetos(state: DatabaseState, year: number): Record<string, n
     }
   }
   return result;
+}
+
+/** Campo de valor em R$: exibe sempre com 2 casas (1.234,50), alinhado à direita; edita como texto. */
+function MoneyInput({
+  value,
+  onCommit,
+  disabled,
+  className,
+  id,
+  ariaLabel,
+  title,
+}: {
+  value: number;
+  onCommit: (n: number) => void;
+  disabled?: boolean;
+  className?: string;
+  id?: string;
+  ariaLabel?: string;
+  title?: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  const [text, setText] = useState('');
+  return (
+    <input
+      id={id}
+      type="text"
+      inputMode="decimal"
+      disabled={disabled}
+      aria-label={ariaLabel}
+      title={title}
+      value={focused ? text : formatNumberBR(value, 2)}
+      onFocus={(e) => {
+        const el = e.currentTarget;
+        setText(value ? String(Math.round(value * 100) / 100).replace('.', ',') : '');
+        setFocused(true);
+        requestAnimationFrame(() => el.select());
+      }}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={() => {
+        setFocused(false);
+        const n = Math.max(0, parseBRNumber(text));
+        if (Math.round(n * 100) !== Math.round(value * 100)) onCommit(n);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+      }}
+      className={className}
+    />
+  );
 }
 
 export function AnnualPlanView({
@@ -110,9 +159,9 @@ export function AnnualPlanView({
     };
   }, [categories, draftTetos, realizedMatrix]);
 
-  const handleCellChange = (cat: string, monthIdx: number, raw: string) => {
+  const handleCellChange = (cat: string, monthIdx: number, num: number) => {
     if (!isAdmin) return;
-    const val = Math.max(0, parseBRNumber(raw));
+    const val = Math.max(0, Math.round(num * 100) / 100);
     setDraftTetos((prev) => {
       const nextArr = [...(prev[cat] || Array(12).fill(0))];
       nextArr[monthIdx] = val;
@@ -122,9 +171,9 @@ export function AnnualPlanView({
     setFeedback(null);
   };
 
-  const handleAnnualDistribute = (cat: string, raw: string) => {
+  const handleAnnualDistribute = (cat: string, num: number) => {
     if (!isAdmin) return;
-    const annualVal = Math.max(0, parseBRNumber(raw));
+    const annualVal = Math.max(0, num);
     const baseMonthly = Math.floor((annualVal / 12) * 100) / 100;
     const remainder = Math.round((annualVal - baseMonthly * 12) * 100) / 100;
     const arr = Array(12).fill(baseMonthly);
@@ -152,7 +201,7 @@ export function AnnualPlanView({
     setDirty(true);
     setShowCopyBar(false);
     setFeedback(
-      `Tetos de ${activeYear - 1} copiados com reajuste de ${copyPct}%. Clique em Salvar para confirmar.`
+      `Orçados de ${activeYear - 1} copiados com reajuste de ${copyPct}%. Clique em Salvar para confirmar.`
     );
   };
 
@@ -170,6 +219,7 @@ export function AnnualPlanView({
       if (!next[tc]) next[tc] = Array(12).fill(0);
       next[tc][mIdx] += e.orcado;
     }
+    for (const k of Object.keys(next)) next[k] = next[k].map((v) => Math.round(v * 100) / 100);
     setDraftTetos(next);
     setDirty(true);
     setFeedback(
@@ -208,10 +258,10 @@ export function AnnualPlanView({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-              Grade de Teto Orçamentário · {activeYear}
+              Grade de Orçado Orçamentário · {activeYear}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Embaixo de cada célula é exibido o Realizado do mês (em vermelho quando ultrapassar o teto).
+              Embaixo de cada célula é exibido o Realizado do mês (em vermelho quando ultrapassar o orçado).
             </p>
           </div>
 
@@ -267,7 +317,7 @@ export function AnnualPlanView({
         {showCopyBar && isAdmin && (
           <div className="p-3 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg flex flex-wrap items-center gap-3 text-xs">
             <span className="font-medium text-slate-700 dark:text-slate-300">
-              Copiar tetos de {activeYear - 1} aplicando ajuste de (%):
+              Copiar orçados de {activeYear - 1} aplicando ajuste de (%):
             </span>
             <input
               type="text"
@@ -299,7 +349,7 @@ export function AnnualPlanView({
         )}
       </div>
 
-      {/* Teto geral do ano */}
+      {/* Orçado geral do ano */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
         <div className="flex flex-wrap items-end gap-4">
           <div className="min-w-[220px]">
@@ -307,17 +357,14 @@ export function AnnualPlanView({
               htmlFor="teto-geral"
               className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
             >
-              Teto geral do ano · {activeYear} (R$)
+              Orçado geral do ano · {activeYear} (R$)
             </label>
-            <input
+            <MoneyInput
               id="teto-geral"
-              type="number"
-              min={0}
-              step="1000"
               disabled={!isAdmin}
               value={draftGeral}
-              onChange={(e) => {
-                setDraftGeral(Math.max(0, parseBRNumber(e.target.value)));
+              onCommit={(n) => {
+                setDraftGeral(Math.max(0, Math.round(n * 100) / 100));
                 setDirty(true);
                 setFeedback(null);
               }}
@@ -326,7 +373,7 @@ export function AnnualPlanView({
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
             <div>
-              Soma dos tetos por categoria:{' '}
+              Soma dos orçados por categoria:{' '}
               <strong className="font-mono text-slate-900 dark:text-slate-100">
                 {formatBRL(columnTotals.grandTeto)}
               </strong>
@@ -346,21 +393,21 @@ export function AnnualPlanView({
                         : ''
                     }
                   >
-                    {((columnTotals.grandReal / draftGeral) * 100).toFixed(1).replace('.', ',')}% do teto geral
+                    {((columnTotals.grandReal / draftGeral) * 100).toFixed(1).replace('.', ',')}% do orçado geral
                   </span>
                 </>
               )}
             </div>
             {draftGeral > 0 && columnTotals.grandTeto > draftGeral && (
               <div className="text-amber-700 dark:text-amber-400">
-                Atenção: a soma dos tetos por categoria excede o teto geral.
+                Atenção: a soma dos orçados por categoria excede o orçado geral.
               </div>
             )}
           </div>
         </div>
         <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
-          O teto geral é opcional e independe das categorias. Quando informado, ele é o "Teto Anual Planejado" do
-          Painel. Os tetos por categoria ficam na grade abaixo (digite o valor anual na última coluna e ele é dividido
+          O orçado geral é opcional e independe das categorias. Quando informado, ele é o "Orçado Anual Planejado" do
+          Painel. Os orçados por categoria ficam na grade abaixo (digite o valor anual na última coluna e ele é dividido
           por 12, ou ajuste mês a mês).
         </p>
       </div>
@@ -406,14 +453,11 @@ export function AnnualPlanView({
 
                       return (
                         <td key={mIdx} className="py-2 px-2 text-right align-top">
-                          <input
-                            type="number"
-                            min={0}
-                            step="100"
+                          <MoneyInput
                             disabled={!isAdmin}
                             value={tetoVal}
-                            onChange={(e) => handleCellChange(cat, mIdx, e.target.value)}
-                            aria-label={`Teto ${cat} ${MONTH_LABELS[mIdx]}`}
+                            onCommit={(n) => handleCellChange(cat, mIdx, n)}
+                            ariaLabel={`Orçado ${cat} ${MONTH_LABELS[mIdx]}`}
                             className="w-full px-1.5 py-1 text-right font-mono text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded text-slate-900 dark:text-slate-100 tabular-nums disabled:opacity-75 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-600"
                           />
                           <div
@@ -432,14 +476,12 @@ export function AnnualPlanView({
 
                     {/* Editable Annual Column that distributes /12 */}
                     <td className="py-2 px-3 text-right align-top bg-blue-50/40 dark:bg-blue-950/20 border-l border-slate-200 dark:border-slate-800">
-                      <input
-                        type="number"
-                        min={0}
-                        step="1000"
+                      <MoneyInput
                         disabled={!isAdmin}
                         value={Math.round(rowSumTeto * 100) / 100}
-                        onChange={(e) => handleAnnualDistribute(cat, e.target.value)}
-                        title="Digite o teto anual para distribuir igualmente pelos 12 meses"
+                        onCommit={(n) => handleAnnualDistribute(cat, n)}
+                        ariaLabel={`Orçado anual ${cat}`}
+                        title="Digite o orçado anual para distribuir igualmente pelos 12 meses"
                         className="w-full px-2 py-1 text-right font-mono font-semibold text-xs bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900 rounded text-slate-900 dark:text-slate-100 tabular-nums disabled:opacity-75"
                       />
                       <div

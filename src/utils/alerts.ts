@@ -129,7 +129,7 @@ export function computeSystemAlerts(
     }
   }
 
-  // 5. Categoria acima do teto, ou com gasto sem teto planejado
+  // 5. Categoria acima do orçado, ou com gasto sem orçado planejado
   const plan = state.plans[String(activeYear)];
   const actualByCat = new Map<string, number>();
   for (const e of filteredEntries) {
@@ -149,18 +149,18 @@ export function computeSystemAlerts(
       alerts.push({
         id: `alt-noteto-${cat}`,
         severity: 'critico',
-        categoryLabel: 'Sem teto planejado',
+        categoryLabel: 'Sem orçado planejado',
         title: cat,
-        detail: `Realizado de ${formatBRL(realized)} sem teto definido no planejamento ${activeYear}.`,
+        detail: `Realizado de ${formatBRL(realized)} sem orçado definido no planejamento ${activeYear}.`,
         targetTab: 'planning',
       });
     } else if (teto > 0 && realized > teto) {
       alerts.push({
         id: `alt-overteto-${cat}`,
         severity: 'critico',
-        categoryLabel: 'Teto estourado',
+        categoryLabel: 'Orçado estourado',
         title: cat,
-        detail: `Realizado (${formatBRL(realized)}) excedeu o teto anual (${formatBRL(teto)}).`,
+        detail: `Realizado (${formatBRL(realized)}) excedeu o orçado anual (${formatBRL(teto)}).`,
         targetTab: 'planning',
       });
     }

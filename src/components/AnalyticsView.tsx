@@ -258,7 +258,7 @@ export function AnalyticsView({
     }
   }, [filteredEntries]);
 
-  // 2. ANNUAL PLAN CEILINGS (Tetos)
+  // 2. ANNUAL PLAN CEILINGS (Orçados)
   const effectivePlanYear = yearScope === 'all' ? activeYear : yearScope;
   const plan = state.plans[String(effectivePlanYear)];
 
@@ -1066,9 +1066,9 @@ export function AnalyticsView({
       { Métrica: 'Base Analisada', Valor: metricBase === 'realizado' ? 'Realizado' : 'Orçado' },
       { Métrica: 'Total Realizado', 'Valor (R$)': metrics.totalRealizado },
       { Métrica: 'Total Previsto / Orçado', 'Valor (R$)': metrics.totalOrcado },
-      { Métrica: 'Teto Planejado no Período', 'Valor (R$)': tetoTotalFiltered },
-      { Métrica: 'Saldo do Teto', 'Valor (R$)': metrics.saldoTeto },
-      { Métrica: 'Consumo do Teto (%)', 'Valor (%)': Number(metrics.pctTeto.toFixed(2)) },
+      { Métrica: 'Orçado Planejado no Período', 'Valor (R$)': tetoTotalFiltered },
+      { Métrica: 'Saldo do Orçado', 'Valor (R$)': metrics.saldoTeto },
+      { Métrica: 'Consumo do Orçado (%)', 'Valor (%)': Number(metrics.pctTeto.toFixed(2)) },
       { Métrica: 'Acurácia de Previsão (%)', 'Valor (%)': Number(metrics.acuraciaPrevisao.toFixed(2)) },
       { Métrica: 'Economia / Saving (R$)', 'Valor (R$)': metrics.totalSavings },
       { Métrica: 'Concentração Top 3 Fornecedores (%)', 'Valor (%)': Number(paretoAnalysis.top3Share.toFixed(2)) },
@@ -1170,8 +1170,8 @@ export function AnalyticsView({
       `• Lançamentos analisados: ${filteredEntries.length}`,
       `• Total Realizado: ${formatBRL(metrics.totalRealizado)}`,
       `• Total Orçado / Previsto: ${formatBRL(metrics.totalOrcado)}`,
-      `• Teto Planejado: ${formatBRL(tetoTotalFiltered)}`,
-      `• Consumo do Teto: ${formatPercent(metrics.pctTeto)}`,
+      `• Orçado Planejado: ${formatBRL(tetoTotalFiltered)}`,
+      `• Consumo do Orçado: ${formatPercent(metrics.pctTeto)}`,
       `• Acurácia das Estimativas: ${formatPercent(metrics.acuraciaPrevisao)}`,
       `• Rigidez Recorrente: ${formatPercent(metrics.pctRecorrente)}`,
       `• Saving Total Obtido: ${formatBRL(metrics.totalSavings)}`,
@@ -1727,7 +1727,7 @@ export function AnalyticsView({
           tooltip={{
             title: '% de Execução',
             description:
-              'Mede quanto do orçamento previsto já foi executado em gastos realizados. Quando não há orçado nos lançamentos, utiliza o Teto Planejado do período como base.',
+              'Mede quanto do orçamento previsto já foi executado em gastos realizados. Quando não há orçado nos lançamentos, utiliza o Orçado Planejado do período como base.',
             formula: '(Total Realizado ÷ Base Orçamentária) × 100',
             liveBreakdown: `(${formatBRL(metrics.totalRealizado, true)} ÷ ${formatBRL(
               metrics.execucaoBase,
@@ -1818,23 +1818,23 @@ export function AnalyticsView({
         <KpiCardWithTooltip
           align="center"
           tooltip={{
-            title: 'Consumo do Teto',
+            title: 'Consumo do Orçado',
             description:
-              'Percentual consumido em relação aos tetos mensais cadastrados no menu Planejamento para o período e categoria filtrados. Se o teto for R$ 0,00, exibe 0,0%.',
-            formula: '(Total Realizado ÷ Teto Planejado no Período) × 100',
+              'Percentual consumido em relação aos orçados mensais cadastrados no menu Planejamento para o período e categoria filtrados. Se o orçado for R$ 0,00, exibe 0,0%.',
+            formula: '(Total Realizado ÷ Orçado Planejado no Período) × 100',
             liveBreakdown:
               tetoTotalFiltered > 0
                 ? `${formatBRL(metrics.totalRealizado, true)} ÷ ${formatBRL(
                     tetoTotalFiltered,
                     true
                   )} = ${formatPercent(metrics.pctTeto)}`
-                : 'Nenhum teto planejado definido para o filtro atual (Teto = R$ 0,00)',
+                : 'Nenhum orçado planejado definido para o filtro atual (Orçado = R$ 0,00)',
           }}
         >
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-2 h-full transition-colors group-hover:border-blue-300 dark:group-hover:border-blue-700">
             <div className="flex items-center justify-between pr-5 text-slate-500 dark:text-slate-400">
               <span className="text-[11px] font-medium uppercase tracking-wider">
-                Consumo do Teto
+                Consumo do Orçado
               </span>
               <Scale className="w-4 h-4 text-slate-400" />
             </div>
@@ -1855,7 +1855,7 @@ export function AnalyticsView({
                 />
               </div>
               <div className="text-[10px] text-slate-400 text-right font-mono">
-                Teto: {formatBRL(tetoTotalFiltered, true)}
+                Orçado: {formatBRL(tetoTotalFiltered, true)}
               </div>
             </div>
           </div>
@@ -2063,12 +2063,12 @@ export function AnalyticsView({
       {subTab === 'visao-geral' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-            {/* Grouped Monthly Chart: Orçado + Realizado Bars + Teto Dashed Line */}
+            {/* Grouped Monthly Chart: Orçado + Realizado Bars + Orçado Dashed Line */}
             <div className="xl:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-                    Evolução Mensal: Orçado × Realizado × Teto ({yearScope === 'all' ? 'Todos os anos' : yearScope})
+                    Evolução Mensal: Orçado × Realizado × Orçado ({yearScope === 'all' ? 'Todos os anos' : yearScope})
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
                     Barras comparativas por competência com dados vindos diretamente de Lançamentos
@@ -2086,7 +2086,7 @@ export function AnalyticsView({
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-3.5 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block" />
-                    <span>Teto Planejado</span>
+                    <span>Orçado Planejado</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="w-3.5 h-0.5 border-t-2 border-dashed border-cyan-600 inline-block" />
@@ -2185,7 +2185,7 @@ export function AnalyticsView({
                           rx="2"
                         />
 
-                        {/* Teto Line Marker */}
+                        {/* Orçado Line Marker */}
                         {m.teto > 0 && (
                           <line
                             x1={xCenter - 17}
@@ -2282,7 +2282,7 @@ export function AnalyticsView({
                       </span>
                     </div>
                     <div className="flex justify-between items-center text-slate-600 dark:text-slate-300">
-                      <span>Teto Planejado:</span>
+                      <span>Orçado Planejado:</span>
                       <span className="font-mono text-emerald-600 dark:text-emerald-400">
                         {formatBRL(monthlyBreakdown[hoveredMonth].teto)}
                       </span>
@@ -2350,7 +2350,7 @@ export function AnalyticsView({
                     {formatBRL(metrics.projecaoAnualizada)}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Teto anual cadastrado:{' '}
+                    Orçado anual cadastrado:{' '}
                     {formatBRL(
                       plan
                         ? Object.values(plan.tetos).reduce(
@@ -2457,7 +2457,7 @@ export function AnalyticsView({
                         </strong>
                       </div>
                       <div>
-                        <span className="text-slate-400 text-[11px] mr-1">Teto:</span>
+                        <span className="text-slate-400 text-[11px] mr-1">Orçado:</span>
                         <span className="text-slate-600 dark:text-slate-400">
                           {formatBRL(c.teto)}
                         </span>
@@ -2486,7 +2486,7 @@ export function AnalyticsView({
                         {formatPercent(c.pctBaseTotal)}
                       </span>
                       <span>
-                        Saldo do Teto:{' '}
+                        Saldo do Orçado:{' '}
                         <span className={c.saldoTeto >= 0 ? 'text-emerald-600' : 'text-rose-600'}>
                           {formatBRL(c.saldoTeto)}
                         </span>

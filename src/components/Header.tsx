@@ -20,7 +20,7 @@ const TAB_TITLES: Record<BuddhaTab, string> = {
   analytics: 'Analytics & Inteligência DHO',
   entries: 'Lançamentos Orçamentários',
   contracts: 'Contratos & Vigências',
-  planning: 'Planejamento Anual (Tetos)',
+  planning: 'Planejamento Anual (Orçados)',
   reports: 'Relatórios & Exportações',
   registries: 'Cadastros & Padronização',
   users: 'Usuários & Níveis de Acesso',

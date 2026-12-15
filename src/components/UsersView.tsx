@@ -36,6 +36,7 @@ interface UsersViewProps {
   onSetupDeveloperKey: (passcode: string) => Promise<unknown>;
   onUnlockDeveloperAccess: (passcode: string) => Promise<unknown>;
   onLockDeveloperAccess: () => Promise<void>;
+  onSendTestAlertEmail: () => Promise<{ to: string; usedSample: boolean }>;
   onChangeDeveloperKey: (currentPasscode: string, newPasscode: string) => Promise<unknown>;
   onCreateUser: (
     payload: Omit<UserProfile, 'id' | 'criadoPor' | 'criadoEm' | 'atualizadoPor' | 'atualizadoEm'>
@@ -46,8 +47,8 @@ interface UsersViewProps {
 
 const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   developer: 'Acesso completo a todos os módulos, configurações avançadas e criação/gestão de usuários.',
-  admin: 'Gerencia Planejamento (Tetos), Cadastros, Contratos, Lançamentos e Relatórios.',
-  editor: 'Cria e edita Lançamentos, Contratos e Fornecedores sem alterar tetos globais.',
+  admin: 'Gerencia Planejamento (Orçados), Cadastros, Contratos, Lançamentos e Relatórios.',
+  editor: 'Cria e edita Lançamentos, Contratos e Fornecedores sem alterar orçados globais.',
   viewer: 'Consulta Painel, Analytics, Lançamentos, Contratos e Relatórios em modo leitura.',
 };
 
@@ -59,7 +60,7 @@ const PERMISSION_ITEMS: Array<{
   { key: 'painelAnalytics', label: 'Painel & Analytics', desc: 'Visualizar KPIs, gráficos e tendências' },
   { key: 'lancamentos', label: 'Lançamentos', desc: 'Criar, editar e importar lançamentos' },
   { key: 'contratos', label: 'Contratos', desc: 'Gerenciar contratos, reajustes e vínculos' },
-  { key: 'planejamento', label: 'Planejamento (Tetos)', desc: 'Definir e salvar tetos mensais anuais' },
+  { key: 'planejamento', label: 'Planejamento (Orçados)', desc: 'Definir e salvar orçados mensais anuais' },
   { key: 'cadastros', label: 'Cadastros', desc: 'Gerenciar categorias, empresas, deptos e fornecedores' },
   { key: 'relatorios', label: 'Relatórios', desc: 'Visualizar e exportar relatórios gerenciais' },
   {
@@ -79,12 +80,14 @@ export function UsersView({
   onSetupDeveloperKey,
   onUnlockDeveloperAccess,
   onLockDeveloperAccess,
+  onSendTestAlertEmail,
   onChangeDeveloperKey,
   onCreateUser,
   onUpdateUser,
   onDeleteUser,
 }: UsersViewProps) {
   const isUnlocked = isDeveloper && devAuthStatus.unlocked;
+  const [sendingTest, setSendingTest] = useState(false);
 
   // Developer auth gate inputs
   const [setupPass, setSetupPass] = useState('');
@@ -390,6 +393,30 @@ export function UsersView({
                   <span>Alterar Chave Dev</span>
                 </button>
               )}
+
+              <button
+                type="button"
+                disabled={sendingTest}
+                onClick={async () => {
+                  setSendingTest(true);
+                  setAuthError(null);
+                  try {
+                    const r = await onSendTestAlertEmail();
+                    setAuthFeedback(
+                      `E-mail de teste enviado para ${r.to}${
+                        r.usedSample ? ' (com contrato de exemplo, pois não há contratos na janela de 60 dias)' : ''
+                      }.`
+                    );
+                  } catch (err) {
+                    setAuthError(err instanceof Error ? err.message : 'Falha ao enviar o e-mail de teste.');
+                  } finally {
+                    setSendingTest(false);
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-60"
+              >
+                <span>{sendingTest ? 'Enviando...' : 'Testar e-mail de alerta'}</span>
+              </button>
 
               <button
                 type="button"
@@ -785,7 +812,7 @@ export function UsersView({
                       </span>{' '}
                       módulos ·{' '}
                       {PERMISSION_ITEMS.filter((p) => u.permissoes?.[p.key])
-                        .map((p) => p.label.replace(' (Dev)', '').replace(' (Tetos)', ''))
+                        .map((p) => p.label.replace(' (Dev)', '').replace(' (Orçados)', ''))
                         .slice(0, 3)
                         .join(', ')}
                       {enabledCount > 3 ? ` +${enabledCount - 3}` : ''}
